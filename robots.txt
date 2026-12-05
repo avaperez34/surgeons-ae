@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://surgeons.ae/sitemap.xml
