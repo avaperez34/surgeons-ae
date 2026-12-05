@@ -21,5 +21,20 @@
     h+='<h2>Sources</h2><ol class="sources">'+c.sources.map(function(s){ return '<li><a href="'+esc(s.u)+'" rel="noopener" target="_blank">'+esc(s.l)+'</a></li>'; }).join('')+'</ol><p class="small">Checked '+esc(c.checked)+'. A listing is not a recommendation. <a href="guide-check-a-licence.html">How to check a licence</a>.</p>';
     h+='<div class="notice"><b>Information only.</b> This page isn’t medical advice. Consult a licensed doctor. In an emergency call 998 (ambulance) or 999.</div>';
     root.innerHTML=h; SG.bindCompare(root);
+    var pageUrl='https://surgeons.ae/facility.html?id='+encodeURIComponent(c.id);
+    var typ=c.type==='hospital'?'Hospital':'MedicalClinic';
+    var addr={}; addr['@type']='PostalAddress'; addr.addressRegion=c.emirate; addr.addressCountry='AE';
+    if(c.city) addr.addressLocality=c.city; else if(c.area) addr.addressLocality=c.area;
+    if(c.area&&c.city) addr.addressLocality=c.area;
+    var ld={}; ld['@context']='https://schema.org'; ld['@type']=typ; ld.name=c.name; ld.url=pageUrl; ld.address=addr;
+    if(c.website){ ld.sameAs=c.website; }
+    var crumbs={}; crumbs['@context']='https://schema.org'; crumbs['@type']='BreadcrumbList';
+    crumbs.itemListElement=[
+      {'@type':'ListItem',position:1,name:'Home',item:'https://surgeons.ae/'},
+      {'@type':'ListItem',position:2,name:c.emirate,item:'https://surgeons.ae/index.html?emirate='+encodeURIComponent(c.emirate)+'#directory'},
+      {'@type':'ListItem',position:3,name:c.name,item:pageUrl}
+    ];
+    function addLd(obj){ var sc=document.createElement('script'); sc.type='application/ld+json'; sc.textContent=JSON.stringify(obj); document.head.appendChild(sc); }
+    addLd(ld); addLd(crumbs);
   }).catch(function(){ root.innerHTML='<p>Could not load the data. Please refresh.</p>'; });
 })();
