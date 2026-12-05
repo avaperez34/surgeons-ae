@@ -1,0 +1,25 @@
+(function(){
+  var root=document.getElementById('fac'), id=new URLSearchParams(location.search).get('id'), esc=SG.esc;
+  function q(o){ return o?'<p class="q">“'+esc(o.t.trim())+'…”</p><a class="srcl" href="'+esc(o.u)+'" rel="noopener" target="_blank">Source</a>':''; }
+  function row(k,v){ return '<div>'+k+'</div><div>'+v+'</div>'; }
+  SG.load().then(function(D){
+    var c=D.byId[id]; if(!c){ root.innerHTML='<h1 class="ptitle">Facility not found</h1><p>This listing may have moved. <a href="index.html#directory">Back to the directory</a>.</p>'; return; }
+    document.title=c.name+' – '+c.emirate+' – Surgeons.ae';
+    var md=document.querySelector('meta[name=description]'); if(md) md.setAttribute('content',c.name+' ('+c.emirate+'): '+D.typeMap[c.type]+', '+c.sector+', regulated by '+c.regulator_name+'. Licence evidence, specialties and sources.');
+    var inC=SG.compareList().indexOf(c.id)>=0, ev=c.evidence;
+    var h='<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html?emirate='+encodeURIComponent(c.emirate)+'#directory">'+esc(c.emirate)+'</a> <span>/</span> <span aria-current="page">'+esc(c.name)+'</span></nav>';
+    h+='<div class="fhead"><p class="eyebrow">'+esc(D.typeMap[c.type])+' · '+(c.sector==='public'?'Public':'Private')+'</p><h1 class="ptitle">'+esc(c.name)+'</h1><p class="muted" style="margin:0">'+esc(SG.loc(c))+'</p><div class="badges">'+SG.badges(c)+'</div>'+
+      '<div class="factions">'+(c.website?'<a class="btn" href="'+esc(c.website)+'" rel="noopener" target="_blank">Official website ↗</a>':'')+'<label class="btn ghost cmp-toggle"><input type="checkbox" data-cmp="'+esc(c.id)+'"'+(inC?' checked':'')+'> Add to compare</label></div></div>';
+    h+='<h2>Licence and operator</h2><div class="kv">'+row('Regulator',esc(c.regulator_name)+' ('+esc(c.regulator)+')')+row('Operator / group',c.group?esc(c.group):'Independent or not stated')+row('Sector',c.sector==='public'?'Public (government)':'Private')+
+      row('Licence evidence',ev.map(function(e){ return '<b>'+esc(D.ev[e.k]||e.k)+'.</b> '+esc(e.t)+' <a class="srcl" href="'+esc(e.u)+'" rel="noopener" target="_blank">Source</a>'; }).join('<br>'))+
+      (c.legal.length?row('Registered name'+(c.legal.length>1?'s':''),esc(c.legal.join('; '))):'')+'</div>';
+    h+='<h2>Facilities</h2><div class="kv">'+row('Emergency department',c.ed?'Stated'+q(c.ed):SG.NS)+(c.trauma?row('Trauma / burns',q(c.trauma)):'')+row('Beds',c.beds&&c.beds.n?esc(c.beds.n)+' beds'+q(c.beds):SG.NS)+row('JCI accreditation',c.jci?'Stated on website'+q(c.jci):SG.NS)+row('Robotic surgery',c.robot?'Listed'+q(c.robot):SG.NS)+'</div>';
+    h+='<h2>Surgical specialties</h2>'+(c.spec.length?'<p class="small">Specialties named on the facility or operator website.</p><div class="tags">'+c.spec.map(function(k){ return '<a class="tag" href="'+esc(c.spec_src[k])+'" rel="noopener" target="_blank">'+esc(D.specMap[k])+'</a>'; }).join('')+'</div>':'<p>'+SG.NS+'</p>');
+    h+='<h2>Insurers listed</h2>'+(c.ins.length?'<p class="small">Copied from <a href="'+esc(c.ins_u)+'" rel="noopener" target="_blank">this page</a> of the facility’s or operator’s website. Networks depend on your plan tier, so always confirm with your insurer.</p><div class="tags">'+c.ins.map(function(i){ return '<span class="tag">'+esc(i)+'</span>'; }).join('')+'</div>':'<p>'+SG.NS+' Ask your insurer whether this facility is in your network. See <a href="insurance.html">insurance by emirate</a>.</p>');
+    if(c.surgeons.length){ h+='<h2>Surgeons</h2><p class="small">Named on the facility website and matched to the DHA Sheryan register at this facility. Alphabetical by surname. Check the licence before booking.</p><div class="tscroll"><table class="stable"><thead><tr><th>Name</th><th>DHA licence title</th><th>DHA ID</th></tr></thead><tbody>'+
+      c.surgeons.map(function(s){ return '<tr><td>'+esc(s.n)+'</td><td>'+esc(s.s)+'</td><td><code>'+esc(s.id)+'</code></td></tr>'; }).join('')+'</tbody></table></div>'; }
+    h+='<h2>Sources</h2><ol class="sources">'+c.sources.map(function(s){ return '<li><a href="'+esc(s.u)+'" rel="noopener" target="_blank">'+esc(s.l)+'</a></li>'; }).join('')+'</ol><p class="small">Checked '+esc(c.checked)+'. A listing is not a recommendation. <a href="guide-check-a-licence.html">How to check a licence</a>.</p>';
+    h+='<div class="notice"><b>Information only.</b> This page isn’t medical advice. Consult a licensed doctor. In an emergency call 998 (ambulance) or 999.</div>';
+    root.innerHTML=h; SG.bindCompare(root);
+  }).catch(function(){ root.innerHTML='<p>Could not load the data. Please refresh.</p>'; });
+})();
