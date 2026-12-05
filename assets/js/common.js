@@ -28,3 +28,21 @@ var SG=(function(){
   return {load:load,esc:esc,NS:NS,compareList:compareList,setCompare:setCompare,toggleCompare:toggleCompare,card:card,bindCompare:bindCompare,loc:loc,badges:badges};
 })();
 (function(){var s=document.createElement('script');s.src='assets/js/infinitle.js';s.defer=true;document.head.appendChild(s);})();
+/* inf-legal-nav */
+(function(){
+  function mount(){
+    if (document.querySelector('.inf-legal')) return;
+    var net = document.querySelector('nav.inf-net');
+    if (!net) return;
+    var ar = /^ar\b/i.test(document.documentElement.lang || '');
+    var nav = document.createElement('nav');
+    nav.className = 'inf-legal';
+    nav.setAttribute('aria-label', ar ? 'قانوني' : 'Legal');
+    nav.innerHTML = ar
+      ? '<a href="privacy.html">الخصوصية</a><span aria-hidden="true"> · </span><a href="contact.html">اتصل بنا</a>'
+      : '<a href="privacy.html">Privacy</a><span aria-hidden="true"> · </span><a href="contact.html">Contact</a>';
+    net.insertAdjacentElement('afterend', nav);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
