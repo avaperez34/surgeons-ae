@@ -147,7 +147,7 @@ function prepare(j){
 }
 function loc(c){ return [c.area,c.emirate].filter(Boolean).join(', '); }
 function line(c,D){ return loc(c)+' \u00b7 '+D.typeMap[c.type]+' \u00b7 '+(c.sector==='public'?'Public':'Private')+' \u00b7 '+c.regulator+(c.ed?' \u00b7 Emergency dept.':'')+(c.jci?' \u00b7 JCI':''); }
-function res(c,D){ return '<a class="inf-res" href="facility.html?id='+encodeURIComponent(c.id)+'"><b>'+esc(c.name)+'</b><span>'+esc(line(c,D))+'</span></a>'; }
+function res(c,D){ return '<a class="inf-res" href="'+(/^ar\b/i.test(document.documentElement.lang||'')?'/ar/':'/')+'facility/'+encodeURIComponent(c.id)+'.html"><b>'+esc(c.name)+'</b><span>'+esc(line(c,D))+'</span></a>'; }
 function intHtml(c){ return c.length? '<div class="inf-int">'+c.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'</div>' : ''; }
 function exHtml(){ return '<div class="inf-ex">'+SITE.examples.map(function(e){return '<button type="button">'+esc(e)+'</button>';}).join('')+'</div>'; }
 var EMH='<p class="inf-note" style="margin-top:8px"><b>In an emergency call 998 (ambulance) or 999.</b></p>';
@@ -170,7 +170,7 @@ function answer(raw,D){
     return {html:'<p><b>In a medical emergency, call 998 for an ambulance or 999 for police.</b> Emergency departments must treat emergency cases.</p>'+(ek2?kbHtml(ek2):ek?kbHtml(ek):'')+'<a class="inf-all" href="index.html?ed=1#directory">Hospitals with an emergency department &rarr;</a>'}; }
   /* 1. named surgeon */
   var sn=D._surg.filter(function(s){ var p=s._n.split(' '); return p.length>1 && q.indexOf(' '+p[0]+' ')>=0 && q.indexOf(' '+p[p.length-1]+' ')>=0; });
-  if(sn.length && sn.length<=4) return {html:sn.map(function(s){ return '<p><b>'+esc(s.n)+'</b> is listed on the DHA Sheryan register as <i>'+esc(s.s)+'</i> (ID '+esc(s.id)+') at <a href="facility.html?id='+encodeURIComponent(s.f.id)+'">'+esc(s.f.name)+'</a>, and is named on that facility\u2019s website.</p>'; }).join('')+'<p class="inf-note">A listing is not a recommendation. Check the licence on Sheryan before booking.</p>'};
+  if(sn.length && sn.length<=4) return {html:sn.map(function(s){ return '<p><b>'+esc(s.n)+'</b> is listed on the DHA Sheryan register as <i>'+esc(s.s)+'</i> (ID '+esc(s.id)+') at <a href="'+(/^ar\b/i.test(document.documentElement.lang||'')?'/ar/':'/')+'facility/'+encodeURIComponent(s.f.id)+'.html">'+esc(s.f.name)+'</a>, and is named on that facility\u2019s website.</p>'; }).join('')+'<p class="inf-note">A listing is not a recommendation. Check the licence on Sheryan before booking.</p>'};
   /* 2. named facility */
   var named=D.facilities.filter(function(c){ if(q.indexOf(' '+c._n+' ')>=0) return true; if(c._toks.length===1 && c._grp && c._grp.split(' ')[0]===c._toks[0]) return false; if(c._toks.length>=3 && q.indexOf(' '+c._toks[0]+' ')>=0 && q.indexOf(' '+c._toks[1]+' ')>=0) return true; return c._toks.length && c._toks.every(function(t){ return q.indexOf(' '+t+' ')>=0; }) && (c._toks.length>1 || !/\b(in|near)\b/.test(q) || q.indexOf(' '+c._toks[0]+' ')>=0); });
   if(named.length>1){ var exact=named.filter(function(c){ return q.indexOf(' '+c._n+' ')>=0; }); if(exact.length) named=exact; }
@@ -230,7 +230,7 @@ function answer(raw,D){
     var pre0=best?'<p>I don\u2019t rank surgeons or say who is best. Here are the matching listings, alphabetical by surname.</p>':'';
     if(f.em.length && f.em.indexOf('Dubai')<0 && !sl.length) return {html:pre0+'<p>We only list surgeons we could match on the DHA register in Dubai. For '+esc(f.em.join(', '))+', check the regulator\u2019s register: <a href="guide-check-a-licence.html">how to check a licence</a>.</p>'};
     if(sl.length){ var ch=[]; if(f.sp.length) ch.push('Specialty: '+f.sp.map(function(s){return D.specMap[s];}).join(', ')); if(f.em.length) ch.push('Emirate: '+f.em.join(', '));
-      return {html:intHtml(ch)+pre0+'<p>I found <b>'+sl.length+'</b> surgeon'+(sl.length>1?'s':'')+' named on facility websites and matched to the DHA register'+(sl.length>6?'. The first 6 by surname:':':')+'</p><ul>'+sl.slice(0,6).map(function(s){ return '<li><b>'+esc(s.n)+'</b>, '+esc(s.s)+', <a href="facility.html?id='+encodeURIComponent(s.f.id)+'">'+esc(s.f.name)+'</a></li>'; }).join('')+'</ul><a class="inf-all" href="surgeons.html'+(f.sp.length===1?'?k='+esc(f.sp[0]):'')+'">See all surgeons &rarr;</a><p class="inf-note" style="margin-top:8px">A listing is not a recommendation. Check the licence on Sheryan before booking.</p>'}; }
+      return {html:intHtml(ch)+pre0+'<p>I found <b>'+sl.length+'</b> surgeon'+(sl.length>1?'s':'')+' named on facility websites and matched to the DHA register'+(sl.length>6?'. The first 6 by surname:':':')+'</p><ul>'+sl.slice(0,6).map(function(s){ return '<li><b>'+esc(s.n)+'</b>, '+esc(s.s)+', <a href="'+(/^ar\b/i.test(document.documentElement.lang||'')?'/ar/':'/')+'facility/'+encodeURIComponent(s.f.id)+'.html">'+esc(s.f.name)+'</a></li>'; }).join('')+'</ul><a class="inf-all" href="surgeons.html'+(f.sp.length===1?'?k='+esc(f.sp[0]):'')+'">See all surgeons &rarr;</a><p class="inf-note" style="margin-top:8px">A listing is not a recommendation. Check the licence on Sheryan before booking.</p>'}; }
   }
   /* 5. facility list */
   var pool=D.facilities.filter(function(c){

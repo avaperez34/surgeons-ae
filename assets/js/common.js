@@ -1,7 +1,7 @@
 /* Surgeons.ae shared helpers */
 var SG=(function(){
   var KEY='sg-compare', data=null, p=null;
-  function load(){ if(data) return Promise.resolve(data); if(!p) p=fetch('data/facilities.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(j){
+  function load(){ if(data) return Promise.resolve(data); if(!p) p=fetch('/data/facilities.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(j){
     j.specMap={}; j.spec.forEach(function(s){ j.specMap[s[0]]=s[1]; }); j.typeMap={}; j.types.forEach(function(t){ j.typeMap[t[0]]=t[1]; });
     j.byId={}; j.facilities.forEach(function(c){ j.byId[c.id]=c; }); data=j; return j; }); return p; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
@@ -14,7 +14,7 @@ var SG=(function(){
   function loc(c){ return [c.area, c.city&&c.city!==c.area?c.city:null, c.emirate].filter(Boolean).join(', '); }
   function badges(c){ var b=[]; if(c.ed) b.push('<span class="badge ed">Emergency dept.</span>'); if(c.jci) b.push('<span class="badge t">JCI stated</span>'); if(c.robot) b.push('<span class="badge">Robotic surgery</span>'); if(c.surgeons.length) b.push('<span class="badge">'+c.surgeons.length+' surgeon'+(c.surgeons.length>1?'s':'')+' listed</span>'); return b.join(''); }
   function card(c,D){
-    var inC=compareList().indexOf(c.id)>=0, sv=c.spec.slice(0,4), u='facility.html?id='+encodeURIComponent(c.id);
+    var inC=compareList().indexOf(c.id)>=0, sv=c.spec.slice(0,4), u=(/^ar\b/i.test(document.documentElement.lang||'')?'/ar/':'/')+'facility/'+encodeURIComponent(c.id)+'.html';
     return '<article class="card"><div class="top"><span class="pill'+(c.sector==='public'?' pub':'')+'">'+(c.sector==='public'?'Public':'Private')+'</span><span>'+esc(D.typeMap[c.type])+' · '+esc(c.regulator)+(c.group?' · '+esc(c.group):'')+'</span></div>'+
       '<h3><a href="'+u+'">'+esc(c.name)+'</a></h3><p class="loc">'+esc(loc(c))+'</p><div class="badges">'+badges(c)+'</div>'+
       '<div class="tags">'+sv.map(function(k){ return '<span class="tag">'+esc(D.specMap[k])+'</span>'; }).join('')+(c.spec.length>4?'<span class="tag more">+'+(c.spec.length-4)+' more</span>':'')+'</div>'+

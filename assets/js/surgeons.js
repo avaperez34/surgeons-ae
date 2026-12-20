@@ -5,7 +5,7 @@
     var r=ALL.filter(function(s){ return (!k||s.k===k)&&(!f||s.fid===f)&&(!q||norm(s.n+' '+s.fn).indexOf(q)>=0); });
     cnt.textContent=r.length+' of '+ALL.length+' surgeons · alphabetical by surname';
     var g={}, order=[]; r.forEach(function(s){ var L=s.sur.charAt(0).toUpperCase(); if(!g[L]){ g[L]=[]; order.push(L); } g[L].push(s); });
-    list.innerHTML=r.length?order.map(function(L){ return '<div class="sgroup"><h3>'+esc(L)+'</h3>'+g[L].map(function(s){ return '<div class="srow"><b>'+esc(s.n)+'</b><span>'+esc(s.s)+'</span><a href="facility.html?id='+encodeURIComponent(s.fid)+'">'+esc(s.fn)+'</a><code>DHA '+esc(s.id)+'</code></div>'; }).join('')+'</div>'; }).join(''):'<div class="empty">No surgeon matches. Try another search.</div>'; }
+    list.innerHTML=r.length?order.map(function(L){ return '<div class="sgroup"><h3>'+esc(L)+'</h3>'+g[L].map(function(s){ return '<div class="srow"><b>'+esc(s.n)+'</b><span>'+esc(s.s)+'</span><a href="'+(/^ar\b/i.test(document.documentElement.lang||'')?'/ar/':'/')+'facility/'+encodeURIComponent(s.fid)+'.html">'+esc(s.fn)+'</a><code>DHA '+esc(s.id)+'</code></div>'; }).join('')+'</div>'; }).join(''):'<div class="empty">No surgeon matches. Try another search.</div>'; }
   SG.load().then(function(D){
     var seen={}; D.facilities.forEach(function(c){ c.surgeons.forEach(function(s){ var p=s.n.split(' '); ALL.push({n:s.n,s:s.s,k:s.k,id:s.id,fid:c.id,fn:c.name,sur:p[p.length-1]}); }); });
     ALL.sort(function(a,b){ return a.sur.localeCompare(b.sur)||a.n.localeCompare(b.n); });
