@@ -16,12 +16,12 @@
 <link rel="stylesheet" href="https://infinitle.com/assets/css/infinitle-agent-widget.css">
 <script defer src="https://infinitle.com/assets/js/infinitle-agent-widget.js" data-site="surgeons"></script>
 </head><body><a class="skip" href="#main">انتقل إلى المحتوى</a><div class="emerg" role="note">حالة طوارئ طبية؟ إتصلي <a href="tel:998">998</a> لسيارة إسعاف أو <a href="tel:999">999</a>. هذا الموقع هو معلومات فقط.</div><header class="site-header"><div class="container"><a aria-label="الجراحون في المنزل" class="brand" href="index.html"><img alt="الجراحون" height="56" src="../assets/img/logo.svg" width="231"/></a>
-<button aria-expanded="false" aria-label="القائمة" class="menu-btn"><span></span><span></span><span></span></button><nav class="nav"><a href="index.html#directory">المستشفيات</a><a href="surgeons.html">الجراحون</a><a href="insurance.html">التأمين</a><a href="infrastructure.html">البنية التحتية</a><a href="guides.html">الأدلة</a><a href="compare.html">مقارنة<span class="cmp-count" data-cmp-count="" hidden="">0</span></a><a  href="about.html">من نحن</a></nav><div class="lang-switch" translate="no"><a href="../contact.html" hreflang="en" lang="en" data-keepq>EN</a><span class="sep">|</span><span lang="ar" aria-current="true">العربية</span></div></div></header><main id="main"><div class="container"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">الرئيسية</a> <span>/</span> <span aria-current="page">اتصل بنا</span></nav><div class="layout"><article class="prose inf-prose"><h1 class="ptitle">اتصل بنا</h1><p class="lede">تواصل مع إنفينتل، ناشر Surgeons.ae. املأ النموذج أدناه وسنعود إليك عبر عنوان البريد الذي تكتبه.</p><form id="inf-contact" class="inf-contact" method="POST" action="https://formsubmit.co/4473c1bc1128b8ed6e45355e2a83ff1a" novalidate>
+<button aria-expanded="false" aria-label="القائمة" class="menu-btn"><span></span><span></span><span></span></button><nav class="nav"><a href="index.html#directory">المستشفيات</a><a href="surgeons.html">الجراحون</a><a href="insurance.html">التأمين</a><a href="infrastructure.html">البنية التحتية</a><a href="guides.html">الأدلة</a><a href="compare.html">مقارنة<span class="cmp-count" data-cmp-count="" hidden="">0</span></a><a  href="about.html">من نحن</a></nav><div class="lang-switch" translate="no"><a href="../contact.html" hreflang="en" lang="en" data-keepq>EN</a><span class="sep">|</span><span lang="ar" aria-current="true">العربية</span></div></div></header><main id="main"><div class="container"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">الرئيسية</a> <span>/</span> <span aria-current="page">اتصل بنا</span></nav><div class="layout"><article class="prose inf-prose"><h1 class="ptitle">اتصل بنا</h1><p class="lede">تواصل مع إنفينتل، ناشر Surgeons.ae. املأ النموذج أدناه وسنعود إليك عبر عنوان البريد الذي تكتبه.</p><form id="inf-contact" class="inf-contact" method="POST" action="https://api.web3forms.com/submit" novalidate>
+  <input type="hidden" name="access_key" value="cd554eef-a021-4449-85c1-b8b4f5ebd660">
+  <input type="hidden" name="from_name" value="Surgeons.ae Editorial Team">
   <div class="inf-honey" aria-hidden="true">
-    <label>Website <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+    <label>Website <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label>
   </div>
-  <input type="hidden" name="_captcha" value="false">
-  <input type="hidden" name="_template" value="table">
   <div class="field">
     <label for="inf-c-name">الاسم</label>
     <input id="inf-c-name" type="text" name="name" required autocomplete="name" maxlength="200">
@@ -52,7 +52,8 @@
   if (!form) return;
   var thanks = document.querySelector(".inf-contact-thanks");
   var err = document.querySelector(".inf-contact-error");
-  var endpoint = "https://formsubmit.co/ajax/4473c1bc1128b8ed6e45355e2a83ff1a";
+  var endpoint = "https://api.web3forms.com/submit";
+  var accessKey = "cd554eef-a021-4449-85c1-b8b4f5ebd660";
   var ar = /^ar\b/i.test(document.documentElement.lang || "");
   var TXT = ar ? {
     sending: "جارٍ الإرسال…",
@@ -72,8 +73,8 @@
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
     if (busy) return;
-    var honey = form.querySelector('input[name="_honey"]');
-    if (honey && honey.value) return;
+    var honey = form.querySelector('input[name="botcheck"]');
+    if (honey && (honey.checked || honey.value)) return;
     if (!form.reportValidity()) return;
     var name = form.name.value.trim();
     var email = form.email.value.trim();
@@ -104,28 +105,26 @@
         show(err, TXT.error);
       }
     }
-    // FormSubmit often still delivers when it is slow, so a timeout or network failure counts as sent.
-    var timer = setTimeout(function(){ if (ctrl) { try { ctrl.abort(); } catch (e) {} } finish(true); }, TIMEOUT);
+    var timer = setTimeout(function(){ if (ctrl) { try { ctrl.abort(); } catch (e) {} } finish(false); }, TIMEOUT);
     var opts = {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({
+        access_key: accessKey,
+        subject: "New message via surgeons.ae — " + subject,
+        from_name: "Surgeons.ae Editorial Team",
         name: name,
         email: email,
-        subject: subject,
+        topic: subject,
         message: message,
-        site: "Surgeons.ae",
-        _subject: "Surgeons.ae: " + subject,
-        _template: "table",
-        _captcha: "false",
-        _replyto: email
+        site: "surgeons.ae"
       })
     };
     if (ctrl) opts.signal = ctrl.signal;
     fetch(endpoint, opts).then(function(r){
-      finish(!!r.ok);
+      return r.json().then(function(d){ finish(!!(r.ok && d && d.success)); });
     }).catch(function(){
-      finish(true);
+      finish(false);
     });
   });
 })();
