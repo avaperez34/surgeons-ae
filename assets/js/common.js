@@ -4,7 +4,7 @@ var SG=(function(){
   function load(){ if(data) return Promise.resolve(data); if(!p) p=fetch('/data/facilities.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(j){
     j.specMap={}; j.spec.forEach(function(s){ j.specMap[s[0]]=s[1]; }); j.typeMap={}; j.types.forEach(function(t){ j.typeMap[t[0]]=t[1]; });
     j.byId={}; j.facilities.forEach(function(c){ j.byId[c.id]=c; }); data=j; return j; }); return p; }
-  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c];}); }
   var NS='<span class="ns">Not stated by our sources</span>';
   function compareList(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a)?a.slice(0,4):[]; }catch(e){ return []; } }
   function setCompare(a){ try{ localStorage.setItem(KEY,JSON.stringify(a.slice(0,4))); }catch(e){} updateNavCount(); }
@@ -27,7 +27,7 @@ var SG=(function(){
   document.addEventListener('DOMContentLoaded',init);
   return {load:load,esc:esc,NS:NS,compareList:compareList,setCompare:setCompare,toggleCompare:toggleCompare,card:card,bindCompare:bindCompare,loc:loc,badges:badges};
 })();
-(function(){var s=document.createElement('script');s.src='assets/js/infinitle.js';s.defer=true;document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='/assets/js/infinitle.js';s.defer=true;document.head.appendChild(s);})();
 /* inf-legal-nav */
 (function(){
   function mount(){
