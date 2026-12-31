@@ -561,12 +561,16 @@ CSS = CSS + GHOST_CONTRAST_CSS
 def apply_ghost_icons_sweep(root):
     """Perez 2026-12-31: Google icons = Ghost everywhere — favicon,
     apple-touch-icon, og:image/twitter:image and schema logo point to the
-    central Ghost assets (versioned URL so Google/browsers drop the old
-    infinity icon on recrawl). Generator-surviving, runs at deploy."""
-    import os as _os, re as _re
-    _fav = "https://infinitle.com/assets/img/ghost-logo-512.png?v=20261231"
-    _og = "https://infinitle.com/assets/img/ghost-og.jpg?v=20261231"
-    _apple = "https://infinitle.com/assets/img/apple-touch-icon.png?v=20261231"
+    local Ghost rasters on surgeons.ae (favicon.png 512 square PNG first —
+    Google Search does not accept SVG favicons — og.jpg, apple-touch-icon.png). Generator-surviving, runs at deploy."""
+    import os as _os, re as _re, base64 as _b64
+    for _bn in ('favicon.png.b64','apple-touch-icon.png.b64','og.jpg.b64'):
+        _bp=_os.path.join(root,_bn)
+        if _os.path.isfile(_bp):
+            open(_bp[:-4],'wb').write(_b64.b64decode(open(_bp).read())); _os.remove(_bp)
+    _fav = "https://surgeons.ae/favicon.png"
+    _og = "https://surgeons.ae/og.jpg"
+    _apple = "https://surgeons.ae/apple-touch-icon.png"
     for _base, _dirs, _files in _os.walk(root):
         _dirs[:] = [d for d in _dirs if d not in (".git", ".github", "notrack", "node_modules")]
         for _name in _files:
@@ -575,14 +579,12 @@ def apply_ghost_icons_sweep(root):
             _fp = _os.path.join(_base, _name)
             _h = open(_fp, encoding="utf-8", errors="replace").read()
             _nh = _h
-            _nh = _re.sub(r'<link[^>]+rel="(?:shortcut )?icon"[^>]*>',
-                          '<link rel="icon" type="image/png" sizes="512x512" href="' + _fav + '">', _nh, flags=_re.I)
-            if 'rel="icon"' not in _nh and "</head>" in _nh:
-                _nh = _nh.replace("</head>", '<link rel="icon" type="image/png" sizes="512x512" href="' + _fav + '">\n</head>', 1)
-            _nh = _re.sub(r'<link[^>]+rel="apple-touch-icon"[^>]*>',
-                          '<link rel="apple-touch-icon" href="' + _apple + '">', _nh, flags=_re.I)
-            if 'apple-touch-icon' not in _nh and "</head>" in _nh:
-                _nh = _nh.replace("</head>", '<link rel="apple-touch-icon" href="' + _apple + '">\n</head>', 1)
+            # Google favicon = square PNG first (SVG not accepted by Google Search), SVG second, apple-touch 180.
+            _nh = _re.sub(r'<link[^>]+rel="(?:shortcut icon|icon|apple-touch-icon)"[^>]*>\n?', '', _nh, flags=_re.I)
+            if "</head>" in _nh:
+                _nh = _nh.replace("</head>", '<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">\n'
+                                  '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
+                                  '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">\n</head>', 1)
             _nh = _re.sub(r'(<meta[^>]+(?:property="og:image"|name="twitter:image")[^>]+content=")[^"]*(")',
                           lambda m: m.group(1) + _og + m.group(2), _nh, flags=_re.I)
             _nh = _re.sub(r'(<meta[^>]+content=")[^"]*("[^>]+(?:property="og:image"|name="twitter:image"))',
@@ -1283,8 +1285,9 @@ def build_head(domain, cfg, lang, depth_root, title, seo_extra, rel_path="index.
         f'<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
         f'<title>{E(title)}</title>\n'
         f'<meta name="theme-color" content="#000000">\n'
+        f'<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">\n'
         f'<link rel="icon" href="{r}favicon.svg" type="image/svg+xml">\n'
-        f'<link rel="apple-touch-icon" href="https://infinitle.com/assets/img/apple-touch-icon.png">\n'
+        f'<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">\n'
         f'{font_html}'
         f'<link rel="stylesheet" href="https://infinitle.com/assets/css/infinitle-agent-widget.css?v=20261231-ghost2">\n'
         f'{seo_clean}\n{hreflangs}\n'
