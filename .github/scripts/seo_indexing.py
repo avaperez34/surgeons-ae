@@ -113,7 +113,7 @@ def apply_seo_indexing(root, domain=None):
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f"<title>{t[2]} | {domain}</title>"
             '<meta name="robots" content="noindex,follow">'
-            '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+            '<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'
             "<style>body{margin:0;background:#000;color:#eef1f5;font-family:system-ui,sans-serif}"
             "main{max-width:720px;margin:80px auto;padding:32px 20px}"
             "section{border:1px solid #2a303b;border-top:4px solid #c9ced6;padding:32px}"
